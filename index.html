@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Quiz 1 Grade Lookup - Assumption University</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .school-name {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 13px;
+            color: #555;
+            border-left: 4px solid #667eea;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 0;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result.success {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            padding: 20px;
+        }
+        
+        .result.error {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            padding: 20px;
+        }
+        
+        .result h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .grade-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .grade-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .grade-row:last-child {
+            border-bottom: none;
+        }
+        
+        .grade-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .grade-value {
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .score-highlight {
+            font-size: 42px;
+            color: #667eea;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        .error-message {
+            color: #d32f2f;
+            text-align: center;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .score-highlight {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Quiz 1 Grade Lookup</h1>
+            <p class="subtitle">Enter your Student ID to view your grade</p>
+            <p class="school-name">School of Accountancy - Assumption University</p>
+        </div>
+        
+        <div class="instructions">
+            <strong>📋 Instructions:</strong> Enter your 7-digit Student ID below and click the button to view your Quiz 1 grade.
+        </div>
+        
+        <form id="gradeForm" onsubmit="return false;">
+            <div class="input-group">
+                <label for="studentId">Student ID:</label>
+                <input 
+                    type="text" 
+                    id="studentId" 
+                    name="studentId" 
+                    placeholder="e.g., 6610759" 
+                    maxlength="7" 
+                    autocomplete="off"
+                    required>
+            </div>
+            
+            <button type="button" class="btn" onclick="lookupGrade()">🔍 View My Grade</button>
+        </form>
+        
+        <div id="result" class="result"></div>
+        
+        <div class="footer">
+            Quiz 1 - Weight: 3% of total grade
+        </div>
+    </div>
+
+    <script>
+        var gradeDatabase = {
+            '6311104': ['MR. NAWATTHAM KHAMSUK', 0],
+            '6338361': ['MR. BOYAO LI', 2.4],
+            '6410138': ['MR. PHAKORN KWANJAIPHANICH', 1.3],
+            '6410648': ['MR. NATHON JANCHALIA', 0.15],
+            '6411308': ['MR. WONGSAKON KLOMTUG', 1.6],
+            '6510241': ['MS. AAVIKA PANDEY', 2.7],
+            '6511022': ['MS. NATRUTAI POTIPAK', 2.6],
+            '6511095': ['MR. KUNUT KONGPURINART', 2.6],
+            '6520048': ['MR. NIMING BAO', 1.35],
+            '6610441': ['MR. WORRAPONG KANKAEW', 2.45],
+            '6610620': ['MS. JANTHARAT SUPAMATR', 2.4],
+            '6610759': ['MS. SUPHISARA APHIRAKJINDA', 3],
+            '6611096': ['MS. SIRIDAWAN PHAMORNRUTPREECHA', 1.55],
+            '6611439': ['MS. JIAWEI XU', 2.1],
+            '6630111': ['MS. NARINYA SRISUK', 2.95],
+            '6715048': ['MS. SAN SAN MYINT', 2.6]
+        };
+
+        var maxScore = 3;
+
+        function lookupGrade() {
+            var input = document.getElementById('studentId');
+            var studentId = input.value.trim();
+            var resultDiv = document.getElementById('result');
+            
+            resultDiv.className = 'result';
+            resultDiv.style.display = 'none';
+            
+            if (studentId === '') {
+                showError('Please enter your Student ID');
+                return;
+            }
+            
+            if (studentId.length !== 7 || isNaN(studentId)) {
+                showError('Student ID must be exactly 7 digits');
+                return;
+            }
+            
+            var studentData = gradeDatabase[studentId];
+            
+            if (!studentData) {
+                showError('Student ID not found. Please check your ID and try again.');
+                return;
+            }
+            
+            var studentName = studentData[0];
+            var studentScore = studentData[1];
+            showSuccess(studentId, studentName, studentScore);
+        }
+        
+        function showSuccess(id, name, score) {
+            var percentage = ((score / maxScore) * 100).toFixed(1);
+            var resultDiv = document.getElementById('result');
+            
+            var html = '<h2>✓ Grade Found</h2>';
+            html += '<div class="grade-info">';
+            html += '<div class="grade-row">';
+            html += '<span class="grade-label">Student ID:</span>';
+            html += '<span class="grade-value">' + id + '</span>';
+            html += '</div>';
+            html += '<div class="grade-row">';
+            html += '<span class="grade-label">Name:</span>';
+            html += '<span class="grade-value">' + name + '</span>';
+            html += '</div>';
+            html += '</div>';
+            html += '<div class="score-highlight">' + score + ' / ' + maxScore + '</div>';
+            html += '<div class="grade-info">';
+            html += '<div class="grade-row">';
+            html += '<span class="grade-label">Percentage:</span>';
+            html += '<span class="grade-value">' + percentage + '%</span>';
+            html += '</div>';
+            html += '<div class="grade-row">';
+            html += '<span class="grade-label">Assessment:</span>';
+            html += '<span class="grade-value">Quiz 1</span>';
+            html += '</div>';
+            html += '<div class="grade-row">';
+            html += '<span class="grade-label">Weight:</span>';
+            html += '<span class="grade-value">3% of total grade</span>';
+            html += '</div>';
+            html += '</div>';
+            
+            resultDiv.innerHTML = html;
+            resultDiv.className = 'result success show';
+            resultDiv.style.display = 'block';
+        }
+        
+        function showError(message) {
+            var resultDiv = document.getElementById('result');
+            var html = '<p class="error-message">✗ ' + message + '</p>';
+            
+            resultDiv.innerHTML = html;
+            resultDiv.className = 'result error show';
+            resultDiv.style.display = 'block';
+        }
+        
+        document.getElementById('studentId').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' || event.keyCode === 13) {
+                event.preventDefault();
+                lookupGrade();
+            }
+        });
+        
+        document.getElementById('studentId').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        window.onload = function() {
+            document.getElementById('studentId').focus();
+        };
+    </script>
+</body>
+</html>
